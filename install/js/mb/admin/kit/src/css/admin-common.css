@@ -55,6 +55,19 @@
     box-shadow: none;
 }
 
+.adm-workarea .adminkit-textarea.ui-ctl-resize-y,
+.adm-workarea .adminkit-textarea--resize-both {
+    height: auto;
+}
+
+.adm-workarea .adminkit-textarea textarea.ui-ctl-element {
+    overflow: auto;
+}
+
+.adm-workarea .adminkit-textarea--resize-both textarea.ui-ctl-element {
+    resize: both;
+}
+
 .ui-ctl-element[readonly]:not([disabled]) {
     opacity: 1 !important;
 }

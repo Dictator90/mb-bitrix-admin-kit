@@ -4,13 +4,31 @@ declare(strict_types=1);
 
 namespace MB\Bitrix\AdminKit\Field;
 
+use InvalidArgumentException;
+
 class Textarea extends Field
 {
     protected int $rows = 5;
 
+    private ?string $resizeClass = null;
+
     public function rows(int $rows): static
     {
         $this->rows = $rows;
+
+        return $this;
+    }
+
+    public function resize(?string $mode = 'vertical'): static
+    {
+        $this->resizeClass = match ($mode) {
+            null => null,
+            'vertical' => 'ui-ctl-resize-y',
+            'horizontal' => 'ui-ctl-resize-x',
+            'both' => 'adminkit-textarea--resize-both',
+            'none' => 'ui-ctl-no-resize',
+            default => throw new InvalidArgumentException('Textarea resize mode must be vertical, horizontal, both, none, or null.'),
+        };
 
         return $this;
     }
@@ -25,7 +43,12 @@ class Textarea extends Field
         $placeholderAttr = $this->placeholderAttr();
         $reactiveAttrs = $this->renderReactiveAttrs();
 
-        $wrapperAttrs = $this->renderWrapperAttributes('ui-ctl', 'ui-ctl-textarea');
+        $wrapperClasses = ['ui-ctl', 'ui-ctl-textarea'];
+        if ($this->resizeClass !== null) {
+            $wrapperClasses[] = 'adminkit-textarea';
+            $wrapperClasses[] = $this->resizeClass;
+        }
+        $wrapperAttrs = $this->renderWrapperAttributes(...$wrapperClasses);
         $elementAttrs = $this->renderElementAttributes('ui-ctl-element');
 
         return <<<HTML
