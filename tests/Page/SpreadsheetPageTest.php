@@ -153,10 +153,11 @@ final class SpreadsheetPageTest extends TestCase
             $duplicate = ['spreadsheet_mapping' => [0 => 'SKU', 1 => 'SKU'], 'sessid' => bitrix_sessid()] + $input;
             $preview = $this->renderPost($page, $duplicate);
             self::assertStringContainsString('ui-alert-danger', $preview);
+            self::assertStringContainsString('data-adminkit-tabs-prerendered', $preview);
             self::assertStringContainsString('spreadsheet_mapping[0]', $preview);
             self::assertStringContainsString('spreadsheet_mapping[1]', $preview);
             self::assertStringContainsString('&lt;From second column&gt;', $preview);
-            self::assertSame($format === 'csv', str_contains($preview, 'name="spreadsheet_adminkit_csv"'));
+            self::assertSame($format === 'csv', str_contains($preview, "inputName: 'spreadsheet_adminkit_csv'"));
             self::assertSame([], $received);
 
             $valid = ['sessid' => bitrix_sessid()] + $input;

@@ -11,6 +11,10 @@ use Closure;
 use DomainException;
 use InvalidArgumentException;
 use MB\Bitrix\AdminKit\Bitrix\Toolbar\ToolbarRenderer;
+use MB\Bitrix\AdminKit\Component\Alert;
+use MB\Bitrix\AdminKit\Component\Heading;
+use MB\Bitrix\AdminKit\Component\Layout\Tab;
+use MB\Bitrix\AdminKit\Component\Layout\Tabs;
 use MB\Bitrix\AdminKit\Contracts\Resource\CrudResourceContract;
 use MB\Bitrix\AdminKit\Contracts\Resource\DataManagerResourceContract;
 use MB\Bitrix\AdminKit\Export\ExportAction;
@@ -18,6 +22,7 @@ use MB\Bitrix\AdminKit\Export\ExportContext;
 use MB\Bitrix\AdminKit\Export\ExportResult;
 use MB\Bitrix\AdminKit\Export\SpreadsheetExporter;
 use MB\Bitrix\AdminKit\Field\Password;
+use MB\Bitrix\AdminKit\Field\Switcher;
 use MB\Bitrix\AdminKit\Field\Text;
 use MB\Bitrix\AdminKit\Grid\GridDataLoader;
 use MB\Bitrix\AdminKit\Grid\GridQueryBuilder;
@@ -28,6 +33,8 @@ use MB\Bitrix\AdminKit\Import\ImportResult;
 use MB\Bitrix\AdminKit\Import\SpreadsheetReader;
 use MB\Bitrix\AdminKit\Manager\AssetManager;
 use MB\Bitrix\AdminKit\Manager\ToolbarAction;
+use MB\Bitrix\AdminKit\Page\Crud\Fields\SpreadsheetColumn;
+use MB\Bitrix\AdminKit\Page\Crud\Fields\SpreadsheetUpload;
 use MB\Bitrix\AdminKit\Page\ResourcePage;
 use MB\Bitrix\AdminKit\Resource\DataManagerResource;
 use MB\Bitrix\AdminKit\Security\PermissionContext;
@@ -483,34 +490,22 @@ final class SpreadsheetPage extends ResourcePage
 
     private function renderUpload(): void
     {
-        $fileId = AdminString::htmlId('adminkit_spreadsheet', 'file');
-        $statusId = AdminString::htmlId('adminkit_spreadsheet', 'file_status');
+        $items = [];
+        if ($this->hint !== '') {
+            $items[] = Alert::info($this->hint);
+        }
+        $items[] = new SpreadsheetUpload(
+            self::message('FILE', 'Spreadsheet'),
+            self::message('CHOOSE_FILE', 'Choose file'),
+            $this->limitsText(),
+        );
+
+        $layout = Tabs::make([Tab::make(self::message('UPLOAD_TAB', 'File'), $items)]);
         ?>
         <form method="post" enctype="multipart/form-data" action="<?= self::escape($this->formUrl()) ?>">
             <?= bitrix_sessid_post() ?>
             <input type="hidden" name="spreadsheet_step" value="preview">
-            <div class="ui-form ui-form-section">
-                <?php if ($this->hint !== '') : ?>
-                    <div class="ui-form-row">
-                        <div class="ui-form-content"><p><?= self::escape($this->hint) ?></p></div>
-                    </div>
-                <?php endif; ?>
-                <div class="ui-form-row ui-form-row-middle">
-                    <div class="ui-form-label">
-                        <label class="ui-ctl-label-text" for="<?= $fileId ?>"><?= self::label('FILE', 'Spreadsheet') ?></label>
-                    </div>
-                    <div class="ui-form-content">
-                        <input type="file" id="<?= $fileId ?>" name="spreadsheet_file" accept=".csv,.xlsx" hidden
-                            onchange="document.getElementById('<?= $statusId ?>').textContent = this.files[0]?.name || ''">
-                        <button type="button" class="ui-btn ui-btn-light-border"
-                            onclick="document.getElementById('<?= $fileId ?>').click()">
-                            <?= self::label('CHOOSE_FILE', 'Choose file') ?>
-                        </button>
-                        <span class="ui-ctl-title" id="<?= $statusId ?>" aria-live="polite"></span>
-                        <div class="ui-ctl-bottom"><?= self::escape($this->limitsText()) ?></div>
-                    </div>
-                </div>
-            </div>
+            <div class="ui-form"><?= $layout->render() ?></div>
             <?php $this->renderButtons(self::message('PREVIEW', 'Preview columns')); ?>
         </form>
         <?php
@@ -524,60 +519,37 @@ final class SpreadsheetPage extends ResourcePage
     private function renderMapping(array $stage, array $columns, array $mapping, bool $adminKitCsv = false): void
     {
         $preview = array_slice($stage['rows'], 0, self::PREVIEW_ROWS);
+        $items = [Heading::make($stage['name'], 3)->subtitle(self::message('ROW_COUNT', 'Data rows: #COUNT#.', [
+            '#COUNT#' => (string) count($stage['rows']),
+        ]) . ' ' . self::message('MAP_HELP', 'Match the file columns to the fields you want to import.'))];
+
+        foreach ($stage['headers'] as $index => $header) {
+            $header = $header !== '' ? self::previewText($header) : self::message('UNNAMED', 'Unnamed column');
+            $samples = [];
+            foreach ($preview as $row) {
+                $sample = trim($row[$index] ?? '');
+                $samples[] = $sample === '' ? '—' : self::previewText($sample);
+            }
+
+            $selected = $mapping[$index] ?? null;
+            $items[] = (new SpreadsheetColumn(($index + 1) . '. ' . $header, $index, implode(' · ', $samples)))
+                ->options($columns)
+                ->placeholder(self::message('IGNORE', 'Skip column'))
+                ->default(is_string($selected) && isset($columns[$selected]) ? $selected : null);
+        }
+
+        if ($stage['format'] === 'csv') {
+            $items[] = Switcher::make(self::message('ADMINKIT_CSV', 'The file was exported from Admin Kit'), 'spreadsheet_adminkit_csv')
+                ->default($adminKitCsv ? 'Y' : 'N');
+        }
+
+        $layout = Tabs::make([Tab::make(self::message('MAPPING_TAB', 'Column mapping'), $items)]);
         ?>
         <form method="post" action="<?= self::escape($this->formUrl()) ?>">
             <?= bitrix_sessid_post() ?>
             <input type="hidden" name="spreadsheet_step" value="apply">
             <input type="hidden" name="spreadsheet_ticket" value="<?= self::escape($stage['ticket']) ?>">
-            <div class="ui-form ui-form-section">
-                <div class="ui-form-row">
-                    <div class="ui-form-content">
-                        <p><strong><?= self::escape($stage['name']) ?></strong></p>
-                        <p><?= self::label('ROW_COUNT', 'Data rows: #COUNT#.', ['#COUNT#' => (string) count($stage['rows'])]) ?></p>
-                        <p><?= self::label('MAP_HELP', 'Match the file columns to the fields you want to import.') ?></p>
-                    </div>
-                </div>
-                <?php foreach ($stage['headers'] as $index => $header) :
-                    $fieldId = AdminString::htmlId('adminkit_spreadsheet_column', (string) $index);
-                    $samples = [];
-                    foreach ($preview as $row) {
-                        $sample = trim($row[$index] ?? '');
-                        $samples[] = $sample === '' ? '—' : self::previewText($sample);
-                    }
-                    ?>
-                    <div class="ui-form-row">
-                        <div class="ui-form-label">
-                            <label class="ui-ctl-label-text" for="<?= $fieldId ?>">
-                                <?= self::escape(($index + 1) . '. ' . ($header !== '' ? self::previewText($header) : self::message('UNNAMED', 'Unnamed column'))) ?>
-                            </label>
-                        </div>
-                        <div class="ui-form-content">
-                            <div class="ui-ctl ui-ctl-after-icon ui-ctl-dropdown ui-ctl-w100">
-                                <div class="ui-ctl-after ui-ctl-icon-angle"></div>
-                                <select class="ui-ctl-element" id="<?= $fieldId ?>" name="spreadsheet_mapping[<?= $index ?>]">
-                                    <option value=""><?= self::label('IGNORE', 'Skip column') ?></option>
-                                    <?php foreach ($columns as $code => $label) : ?>
-                                        <option value="<?= self::escape($code) ?>"<?= ($mapping[$index] ?? null) === $code ? ' selected' : '' ?>>
-                                            <?= self::escape($label) ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="ui-ctl-bottom"><?= self::escape(implode(' · ', $samples)) ?></div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-                <?php if ($stage['format'] === 'csv') : ?>
-                    <div class="ui-form-row">
-                        <div class="ui-form-content">
-                            <label class="ui-ctl ui-ctl-checkbox">
-                                <input type="checkbox" class="ui-ctl-element" name="spreadsheet_adminkit_csv" value="Y"<?= $adminKitCsv ? ' checked' : '' ?>>
-                                <span class="ui-ctl-label-text"><?= self::label('ADMINKIT_CSV', 'The file was exported from Admin Kit') ?></span>
-                            </label>
-                        </div>
-                    </div>
-                <?php endif; ?>
-            </div>
+            <div class="ui-form"><?= $layout->render() ?></div>
             <?php $this->renderButtons(self::message('APPLY', 'Import data'), true); ?>
         </form>
         <?php
@@ -692,14 +664,7 @@ final class SpreadsheetPage extends ResourcePage
 
     private function alert(string $level, string $message): void
     {
-        echo '<div class="ui-alert ui-alert-' . $level . ' adminkit-alert">'
-            . '<span class="ui-alert-message">' . self::escape($message) . '</span></div>';
-    }
-
-    /** @param array<string,string> $replace */
-    private static function label(string $key, string $fallback, array $replace = []): string
-    {
-        return self::escape(self::message($key, $fallback, $replace));
+        echo Alert::make($message, $level)->render();
     }
 
     /** @param array<string,string> $replace */
