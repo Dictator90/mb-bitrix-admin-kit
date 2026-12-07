@@ -156,7 +156,8 @@ final class SpreadsheetPageTest extends TestCase
             self::assertStringContainsString('data-adminkit-tabs-prerendered', $preview);
             self::assertStringContainsString('spreadsheet_mapping[0]', $preview);
             self::assertStringContainsString('spreadsheet_mapping[1]', $preview);
-            self::assertStringContainsString('&lt;From second column&gt;', $preview);
+            self::assertMatchesRegularExpression('/data-hint="[^"]*&lt;From second column&gt;"/', $preview);
+            self::assertStringNotContainsString('ui-ctl-bottom', $preview);
             self::assertSame($format === 'csv', str_contains($preview, "inputName: 'spreadsheet_adminkit_csv'"));
             self::assertSame([], $received);
 

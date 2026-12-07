@@ -21,6 +21,7 @@ $MESS['MB_ADMIN_KIT_SPREADSHEET_CHOOSE_FILE'] = 'Choose file';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW'] = 'Preview columns';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_ROW_COUNT'] = 'Data rows: #COUNT#.';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_MAP_HELP'] = 'Match the file columns to the fields you want to import.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_SOURCE_VALUES'] = 'Examples from the file: #VALUES#';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_UNNAMED'] = 'Unnamed column';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_IGNORE'] = 'Skip column';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_APPLY'] = 'Import data';

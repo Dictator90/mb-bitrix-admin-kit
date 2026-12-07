@@ -21,6 +21,7 @@ $MESS['MB_ADMIN_KIT_SPREADSHEET_CHOOSE_FILE'] = 'Выбрать файл';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW'] = 'Предпросмотр';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_ROW_COUNT'] = 'Строк с данными: #COUNT#.';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_MAP_HELP'] = 'Сопоставьте столбцы файла с полями для импорта.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_SOURCE_VALUES'] = 'Примеры из файла: #VALUES#';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_UNNAMED'] = 'Столбец без заголовка';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_IGNORE'] = 'Пропустить столбец';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_APPLY'] = 'Импортировать данные';

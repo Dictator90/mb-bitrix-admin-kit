@@ -23,6 +23,7 @@ use MB\Bitrix\AdminKit\Export\ExportContext;
 use MB\Bitrix\AdminKit\Export\ExportResult;
 use MB\Bitrix\AdminKit\Export\SpreadsheetExporter;
 use MB\Bitrix\AdminKit\Field\Password;
+use MB\Bitrix\AdminKit\Field\Select;
 use MB\Bitrix\AdminKit\Field\Switcher;
 use MB\Bitrix\AdminKit\Field\Text;
 use MB\Bitrix\AdminKit\Grid\GridDataLoader;
@@ -34,7 +35,6 @@ use MB\Bitrix\AdminKit\Import\ImportResult;
 use MB\Bitrix\AdminKit\Import\SpreadsheetReader;
 use MB\Bitrix\AdminKit\Manager\AssetManager;
 use MB\Bitrix\AdminKit\Manager\ToolbarAction;
-use MB\Bitrix\AdminKit\Page\Crud\Fields\SpreadsheetColumn;
 use MB\Bitrix\AdminKit\Page\Crud\Fields\SpreadsheetUpload;
 use MB\Bitrix\AdminKit\Page\ResourcePage;
 use MB\Bitrix\AdminKit\Resource\DataManagerResource;
@@ -529,17 +529,24 @@ final class SpreadsheetPage extends ResourcePage
 
         foreach ($stage['headers'] as $index => $header) {
             $header = $header !== '' ? self::previewText($header) : self::message('UNNAMED', 'Unnamed column');
+            $label = ($index + 1) . '. ' . $header;
             $samples = [];
             foreach ($preview as $row) {
                 $sample = trim($row[$index] ?? '');
-                $samples[] = $sample === '' ? '—' : self::previewText($sample);
+                if ($sample !== '') {
+                    $samples[] = self::previewText($sample);
+                }
             }
 
             $selected = $mapping[$index] ?? null;
-            $items[] = (new SpreadsheetColumn(($index + 1) . '. ' . $header, $index, implode(' · ', $samples)))
+            $items[] = Select::make($label, 'spreadsheet_mapping[' . $index . ']')
+                ->customAttributes(['aria-label' => $label])
                 ->options($columns)
                 ->placeholder(self::message('IGNORE', 'Skip column'))
-                ->default(is_string($selected) && isset($columns[$selected]) ? $selected : null);
+                ->default(is_string($selected) && isset($columns[$selected]) ? $selected : null)
+                ->hint($samples === [] ? null : self::message('SOURCE_VALUES', 'Examples from the file: #VALUES#', [
+                    '#VALUES#' => implode(' · ', $samples),
+                ]));
         }
 
         if ($stage['format'] === 'csv') {
