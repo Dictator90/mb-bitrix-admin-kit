@@ -7,7 +7,6 @@ namespace MB\Bitrix\AdminKit\Export;
 use MB\Bitrix\AdminKit\Contracts\Field\FieldContract;
 use MB\Bitrix\AdminKit\Support\AdminCollection;
 use MB\Bitrix\AdminKit\Support\AdminString;
-use MB\Bitrix\AdminKit\Support\Enums\PageType;
 
 final class CsvExporter implements ExporterInterface
 {
@@ -26,7 +25,7 @@ final class CsvExporter implements ExporterInterface
 
     public function export(iterable $rows, ExportContext $context): ExportResult
     {
-        $fields = $this->exportableFields($context);
+        $fields = SpreadsheetRows::fields($context);
         if ($fields === []) {
             return ExportResult::failure('No exportable fields configured.');
         }
@@ -48,24 +47,7 @@ final class CsvExporter implements ExporterInterface
             $this->escape,
         );
 
-        foreach (AdminCollection::make($rows)->all() as $row) {
-            $row = is_array($row) ? $row : (array)$row;
-            $line = [];
-            foreach ($fields as $field) {
-                $value = method_exists($field, 'isComputed') && $field->isComputed()
-                    ? $field->computeValue($row)
-                    : ($row[$field->getColumn()] ?? null);
-
-                if (method_exists($field, 'displayValue')) {
-                    $value = $field->displayValue(
-                        $value,
-                        $row,
-                        ['page' => 'export', 'field' => $field, 'context' => $context],
-                    );
-                }
-
-                $line[] = $this->stringify($value);
-            }
+        foreach (SpreadsheetRows::values(AdminCollection::make($rows)->all(), $fields, $context) as $line) {
             fputcsv($handle, $line, $this->delimiter, $this->enclosure, $this->escape);
         }
 
@@ -77,48 +59,5 @@ final class CsvExporter implements ExporterInterface
             $content,
             AdminString::safeKey($context->resource::getId() . '-' . date('Y-m-d-His')) . '.csv',
         );
-    }
-
-    /** @return array<int,FieldContract> */
-    private function exportableFields(ExportContext $context): array
-    {
-        $fields = $context->fields !== [] ? $context->fields : AdminCollection::make($context->resource->indexFields())->all();
-
-        return array_values(array_filter($fields, function (mixed $field): bool {
-            if (!$field instanceof FieldContract) {
-                return false;
-            }
-
-            if (!$field->isVisibleOn(PageType::INDEX)) {
-                return false;
-            }
-
-            if (method_exists($field, 'isExportable') && !$field->isExportable()) {
-                return false;
-            }
-
-            if (method_exists($field, 'isPrivate') && $field->isPrivate()) {
-                return false;
-            }
-
-            if (method_exists($field, 'isSystem') && $field->isSystem()) {
-                return false;
-            }
-
-            return true;
-        }));
-    }
-
-    private function stringify(mixed $value): string
-    {
-        if ($value === null) {
-            return '';
-        }
-
-        if (is_scalar($value) || $value instanceof \Stringable) {
-            return (string)$value;
-        }
-
-        return (string)json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 }

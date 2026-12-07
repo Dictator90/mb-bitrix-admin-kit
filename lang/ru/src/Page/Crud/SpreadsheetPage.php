@@ -1,0 +1,30 @@
+<?php
+
+$MESS['MB_ADMIN_KIT_SPREADSHEET_MENU'] = 'Импорт и экспорт';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_IMPORT'] = 'Импорт';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_EXPORT'] = 'Экспорт';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_EXPORT_FORMAT'] = 'Экспорт #FORMAT#';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_DENIED'] = 'У вас недостаточно прав для этой операции.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_NO_COLUMNS'] = 'Для этого раздела не настроены поля импорта.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_SESSION_EXPIRED'] = 'Сессия истекла. Обновите страницу и попробуйте снова.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW_EXPIRED'] = 'Срок действия предпросмотра истёк. Загрузите файл заново.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_INVALID_MAPPING'] = 'Выберите хотя бы одно поле. Каждому полю можно сопоставить только один столбец.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_LOOKUP_KEY'] = '#FIELD# (идентификатор записи)';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_UPLOAD_FAILED'] = 'Файл не загрузился. Проверьте его размер и попробуйте снова.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_FORMAT'] = 'Выберите файл CSV или XLSX.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW_LIMIT'] = 'Таблица слишком велика для предпросмотра. Уменьшите её размер и попробуйте снова.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_NO_EXPORT'] = 'Экспорт для этого раздела не настроен.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_FILE'] = 'Файл с данными';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_CHOOSE_FILE'] = 'Выбрать файл';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW'] = 'Предпросмотр';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ROW_COUNT'] = 'Строк с данными: #COUNT#.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_MAP_HELP'] = 'Сопоставьте столбцы файла с полями для импорта.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_UNNAMED'] = 'Столбец без заголовка';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_IGNORE'] = 'Пропустить столбец';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_APPLY'] = 'Импортировать данные';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_RESULT'] = 'Всего строк: #TOTAL#. Создано: #CREATED#. Обновлено: #UPDATED#. Пропущено: #SKIPPED#.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ERROR_ROW'] = 'Строка #ROW#';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ANOTHER_FILE'] = 'Выбрать другой файл';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_CLOSE'] = 'Закрыть';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_LIMITS'] = 'CSV или XLSX до #SIZE# МБ, не более #ROWS# строк с данными и #COLUMNS# столбцов. Первая строка должна содержать заголовки столбцов.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ADMINKIT_CSV'] = 'Файл выгружен из Admin Kit';

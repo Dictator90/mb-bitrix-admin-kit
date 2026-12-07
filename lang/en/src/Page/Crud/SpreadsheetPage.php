@@ -1,0 +1,30 @@
+<?php
+
+$MESS['MB_ADMIN_KIT_SPREADSHEET_MENU'] = 'Import and export';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_IMPORT'] = 'Import';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_EXPORT'] = 'Export';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_EXPORT_FORMAT'] = 'Export #FORMAT#';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_DENIED'] = 'You do not have permission to perform this operation.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_NO_COLUMNS'] = 'No importable fields are configured for this resource.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_SESSION_EXPIRED'] = 'Session expired. Reload the page and try again.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW_EXPIRED'] = 'The preview has expired. Upload the file again.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_INVALID_MAPPING'] = 'Select at least one field. You can assign each field to only one column.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_LOOKUP_KEY'] = '#FIELD# (record identifier)';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_UPLOAD_FAILED'] = 'Unable to upload the file. Check its size and try again.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_FORMAT'] = 'Select a CSV or XLSX file.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW_LIMIT'] = 'The spreadsheet is too large to preview. Reduce its size and try again.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_NO_EXPORT'] = 'Export is not configured for this resource.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_FILE'] = 'Spreadsheet';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_CHOOSE_FILE'] = 'Choose file';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_PREVIEW'] = 'Preview columns';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ROW_COUNT'] = 'Data rows: #COUNT#.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_MAP_HELP'] = 'Match the file columns to the fields you want to import.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_UNNAMED'] = 'Unnamed column';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_IGNORE'] = 'Skip column';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_APPLY'] = 'Import data';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_RESULT'] = 'Rows: #TOTAL#. Created: #CREATED#. Updated: #UPDATED#. Skipped: #SKIPPED#.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ERROR_ROW'] = 'Row #ROW#';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ANOTHER_FILE'] = 'Choose another file';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_CLOSE'] = 'Close';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_LIMITS'] = 'CSV or XLSX up to #SIZE# MB, #ROWS# data rows and #COLUMNS# columns. The first row contains the column headers.';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ADMINKIT_CSV'] = 'The file was exported from Admin Kit';

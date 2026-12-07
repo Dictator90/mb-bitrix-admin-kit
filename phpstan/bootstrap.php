@@ -362,6 +362,10 @@ if (!class_exists(Toolbar::class)) {
         {
         }
 
+        public static function deleteFavoriteStar(): void
+        {
+        }
+
         public static function setCopyLinkButton(array $params): void
         {
         }
@@ -380,6 +384,18 @@ if (!class_exists(Toolbar::class)) {
 
         public static function addRightCustomHtml(string $html): void
         {
+        }
+    }
+}
+
+namespace Bitrix\Main;
+
+if (!class_exists(Application::class)) {
+    final class Application
+    {
+        public static function getInstance(): self
+        {
+            return new self();
         }
     }
 }

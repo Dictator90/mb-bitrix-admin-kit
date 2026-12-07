@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace MB\Bitrix\AdminKit\Import;
 
 use MB\Bitrix\AdminKit\Contracts\Field\FieldContract;
+use MB\Bitrix\AdminKit\Contracts\Resource\DataManagerResourceContract;
+use MB\Bitrix\AdminKit\Contracts\UI\FieldContainerContract;
 use MB\Bitrix\AdminKit\Form\DataPipeline;
 use MB\Bitrix\AdminKit\Form\FormData;
 use MB\Bitrix\AdminKit\Security\PermissionContext;
 use MB\Bitrix\AdminKit\Support\AdminCollection;
 use MB\Bitrix\AdminKit\Support\Enums\PageType;
+use MB\Bitrix\AdminKit\Support\LocalizedMessage;
 
 final class CsvImporter implements ImporterInterface
 {
@@ -127,13 +130,23 @@ final class CsvImporter implements ImporterInterface
                 continue;
             }
 
-            $operation = $this->resolveOperation($context, $formData);
+            $key = $context->mode === 'merge'
+                ? $this->mergeKey($context, $row)
+                : ($formData->validated()[$context->keyField] ?? null);
+            $operation = $this->resolveOperation($context, $key);
             if ($operation === null) {
-                $result = $result->addError($index + 1, 'Import mode requires a non-empty key field value.')->withSkipped();
+                $error = $context->mode === 'merge'
+                    ? LocalizedMessage::get(
+                        __FILE__,
+                        'MB_ADMIN_KIT_IMPORT_UNKNOWN_KEY',
+                        'The record key is invalid or does not identify an existing record.',
+                    )
+                    : 'Import mode requires a non-empty key field value.';
+                $result = $result->addError($index + 1, $error)->withSkipped();
                 continue;
             }
 
-            if (!$this->canPersist($context, $operation, $formData)) {
+            if (!$this->canPersist($context, $operation, $key)) {
                 $result = $result->addError($index + 1, ucfirst($operation) . ' permission denied.')->withSkipped();
                 continue;
             }
@@ -148,8 +161,7 @@ final class CsvImporter implements ImporterInterface
                 continue;
             }
 
-            $id = $formData->validated()[$context->keyField] ?? null;
-            $dbResult = $context->resource->updateItemResult($id, $formData);
+            $dbResult = $context->resource->updateItemResult($key, $formData);
             if ($dbResult->isSuccess()) {
                 $result = $result->withUpdated();
             } else {
@@ -161,48 +173,75 @@ final class CsvImporter implements ImporterInterface
     }
 
     /** @return array<int,FieldContract> */
-    private function fields(ImportContext $context): array
+    public function importableFields(DataManagerResourceContract $resource): array
     {
-        return array_values(array_filter(
-            AdminCollection::make($context->resource->formFields())->all(),
-            static function (mixed $field): bool {
-                if (!$field instanceof FieldContract) {
-                    return false;
-                }
+        /** @var list<FieldContract> $fields */
+        $fields = [];
+        foreach ($resource->formFields() as $item) {
+            if ($item instanceof FieldContract) {
+                $fields[] = $item;
+            } elseif ($item instanceof FieldContainerContract) {
+                array_push($fields, ...$item->extractFields());
+            }
+        }
 
-                if (!$field->isVisibleOn(PageType::FORM)) {
-                    return false;
-                }
+        $importable = [];
+        foreach ($fields as $field) {
+            if (
+                !$field->isVisibleOn(PageType::FORM)
+                || (method_exists($field, 'isImportable') && !$field->isImportable())
+                || (method_exists($field, 'isPrivate') && $field->isPrivate())
+                || (method_exists($field, 'isSystem') && $field->isSystem())
+            ) {
+                continue;
+            }
 
-                if (method_exists($field, 'isImportable') && !$field->isImportable()) {
-                    return false;
-                }
+            $importable[] = $field;
+        }
 
-                if (method_exists($field, 'isPrivate') && $field->isPrivate()) {
-                    return false;
-                }
-
-                if (method_exists($field, 'isSystem') && $field->isSystem()) {
-                    return false;
-                }
-
-                return true;
-            },
-        ));
+        return $importable;
     }
 
     private function pipeline(ImportContext $context, array $row): FormData
     {
-        return (new DataPipeline())->process($this->fields($context), $row);
+        $fields = $this->importableFields($context->resource);
+        if ($context->mode === 'merge') {
+            $key = $this->mergeKey($context, $row);
+            $isUpdate = $key !== null && $key !== '';
+            $fields = array_values(array_filter(
+                $fields,
+                static fn (FieldContract $field): bool => $field->getColumn() !== $context->keyField
+                    && (!$isUpdate || array_key_exists($field->getColumn(), $row)),
+            ));
+            $row['_mode'] = $isUpdate ? 'edit' : 'create';
+            $row['_id'] = $isUpdate ? $key : null;
+        }
+
+        return (new DataPipeline())->process($fields, $row);
     }
 
-    private function resolveOperation(ImportContext $context, FormData $formData): ?string
+    /** @param array<string,mixed> $row */
+    private function mergeKey(ImportContext $context, array $row): mixed
+    {
+        $key = $row[$context->keyField] ?? null;
+
+        return is_string($key) ? trim($key) : $key;
+    }
+
+    private function resolveOperation(ImportContext $context, mixed $key): ?string
     {
         if ($context->mode === 'create') {
             return 'create';
         }
 
-        $key = $formData->validated()[$context->keyField] ?? null;
+        if ($context->mode === 'merge') {
+            if ($key === null || $key === '') {
+                return 'create';
+            }
+
+            return (is_string($key) || is_int($key)) && $context->resource->findItem($key) ? 'update' : null;
+        }
+
         if ($key === null || $key === '') {
             return null;
         }
@@ -218,14 +257,14 @@ final class CsvImporter implements ImporterInterface
         return null;
     }
 
-    private function canPersist(ImportContext $context, string $operation, FormData $formData): bool
+    private function canPersist(ImportContext $context, string $operation, mixed $key): bool
     {
         $permissionContext = new PermissionContext(
             $context->userId,
             null,
             $context->resource,
             $operation,
-            $operation === 'update' ? $context->resource->findItem($formData->validated()[$context->keyField] ?? null) : null,
+            $operation === 'update' ? $context->resource->findItem($key) : null,
         );
 
         return $operation === 'create'

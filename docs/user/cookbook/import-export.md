@@ -2,7 +2,7 @@
 
 ## Задача
 
-Экспортировать записи в CSV и выполнять сервисный импорт через общий form pipeline.
+Экспортировать и импортировать записи в CSV и XLSX.
 
 ## Когда использовать
 
@@ -12,20 +12,22 @@
 
 Export запускается из index: по selected ID или по фильтру (если action это разрешает). Полный экспорт без фильтра должен оставаться отключенным по умолчанию.
 
-Import UI в index сейчас отключен; используйте `Import\*` как сервисный слой (CLI/cron/кастомная админ-форма).
+Для обмена через админку включите `importEnabled()` и `exportEnabled()` по [руководству](../guides/import-export.md). Для CLI и cron можно использовать сервисы напрямую.
 
 ## Полный пример
 
 ```php
-use MB\Bitrix\AdminKit\Export\CsvExporter;
-use MB\Bitrix\AdminKit\Import\CsvImporter;
+use MB\Bitrix\AdminKit\Export\ExportAction;
+use MB\Bitrix\AdminKit\Export\ExportContext;
+use MB\Bitrix\AdminKit\Import\ImportAction;
 use MB\Bitrix\AdminKit\Import\ImportContext;
 
-$exporter = new CsvExporter();
-$content = $exporter->export($resource, $rows);
-
-$importer = new CsvImporter();
-$result = $importer->import($resource, $csvString, new ImportContext());
+$file = ExportAction::make()->execute(new ExportContext($resource, format: 'xlsx'));
+$result = ImportAction::make()->import(new ImportContext(
+    resource: $resource,
+    mappedRows: [['ID' => 17, 'NAME' => 'Новое название']],
+    mode: 'merge',
+));
 ```
 
 ## Как это работает
@@ -34,7 +36,7 @@ Import повторно использует `Form\DataPipeline`, поэтому
 
 ## Что важно учесть
 
-- Поддерживается CSV-first подход; XLSX/Excel движок не заявлен как стандартный.
+- Для чтения CSV и XLSX в своих сценариях используйте `SpreadsheetReader`.
 - Учитывайте `exportable/importable/private/system` поведение полей.
 - Для массовых операций обязательно проверяйте права, CSRF и лимиты выполнения.
 

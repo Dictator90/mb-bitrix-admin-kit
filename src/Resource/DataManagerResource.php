@@ -9,6 +9,7 @@ use LogicException;
 use MB\Bitrix\AdminKit\Contracts\Field\FieldContract;
 use MB\Bitrix\AdminKit\Contracts\Resource\DataManagerResourceContract;
 use MB\Bitrix\AdminKit\Field\Relation\RelationField;
+use MB\Bitrix\AdminKit\Page\Crud\SpreadsheetPage;
 use MB\Bitrix\AdminKit\Relation\RelationMetadataResolver;
 use MB\Bitrix\AdminKit\Relation\RelationValueLoader;
 use MB\Bitrix\AdminKit\Relation\Strategies\RelationSyncStrategyInterface;
@@ -40,6 +41,16 @@ abstract class DataManagerResource extends CrudResource implements DataManagerRe
         }
 
         return $class;
+    }
+
+    public function importEnabled(): bool
+    {
+        return false;
+    }
+
+    public function spreadsheetPage(): SpreadsheetPage
+    {
+        return new SpreadsheetPage();
     }
 
     public function hasCrud(): bool

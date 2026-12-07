@@ -154,7 +154,7 @@ final class ExportAction
             }
         }
 
-        return null;
+        return strtolower($format) === 'xlsx' ? new SpreadsheetExporter() : null;
     }
 
     /**

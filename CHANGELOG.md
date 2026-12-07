@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.18]
+
+### Added
+
+- `Page\Crud\SpreadsheetPage` добавляет импорт и экспорт CSV и XLSX в слайдере Bitrix, предварительный просмотр и сопоставление столбцов. Ресурс включает операции флагами `importEnabled()` и `exportEnabled()`.
+- `SpreadsheetReader` и `SpreadsheetExporter` доступны для сервисного обмена файлами.
+- Форма импорта использует стандартную панель кнопок Bitrix и учитывает `toolbarFavoriteStar()` ресурса.
+
 ## [0.1.17]
 
 ### Added

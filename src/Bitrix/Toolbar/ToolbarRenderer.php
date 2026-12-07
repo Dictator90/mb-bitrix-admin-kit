@@ -17,6 +17,7 @@ use MB\Bitrix\AdminKit\Contracts\Resource\CrudResourceContract;
 use MB\Bitrix\AdminKit\Grid\Grid;
 use MB\Bitrix\AdminKit\Manager\SidePanelAdapter;
 use MB\Bitrix\AdminKit\Manager\ToolbarAction;
+use MB\Bitrix\AdminKit\Page\Crud\SpreadsheetPage;
 use MB\Bitrix\AdminKit\Security\PermissionContext;
 use MB\Bitrix\AdminKit\Support\LocalizedMessage;
 use MB\Bitrix\AdminKit\Support\UrlGenerator;
@@ -61,8 +62,19 @@ final class ToolbarRenderer
             }
         }
 
-        // Экспорт управляется единым флагом exportEnabled() (по умолчанию выключен).
-        if (!method_exists($resource, 'exportEnabled') || $resource->exportEnabled()) {
+        $showImport = SpreadsheetPage::isImportEnabled($resource);
+        $showSpreadsheetExport = SpreadsheetPage::isExportEnabled($resource);
+        if ($showImport || $showSpreadsheetExport) {
+            $transferUrl = (new UrlGenerator($createUrl))->with(['action' => null, 'admin_page' => null, 'mode' => null, 'id' => null]);
+            $this->addActionButton(SpreadsheetPage::toolbarAction(
+                $transferUrl,
+                $resource::getId(),
+                import: $showImport,
+                export: $showSpreadsheetExport,
+            ), $grid);
+        }
+
+        if (!$showSpreadsheetExport && $resource->exportEnabled()) {
             Toolbar::addButton(
                 new Button([
                     'text' => LocalizedMessage::get(__FILE__, 'MB_ADMIN_KIT_TOOLBAR_EXPORT_CSV', 'Export CSV'),
@@ -261,9 +273,21 @@ final class ToolbarRenderer
 
     public function renderForm(CrudResourceContract $resource, string $formId, string $cancelJs): void
     {
-        global $APPLICATION;
         if (class_exists(Loc::class)) {
             Loc::loadMessages(__FILE__);
+        }
+
+        $this->renderTitle();
+    }
+
+    public function renderTitle(?bool $favoriteStar = null): void
+    {
+        global $APPLICATION;
+
+        if ($favoriteStar === true) {
+            Toolbar::addFavoriteStar();
+        } elseif ($favoriteStar === false) {
+            Toolbar::deleteFavoriteStar();
         }
 
         $APPLICATION->IncludeComponent('bitrix:ui.toolbar', 'admin', []);

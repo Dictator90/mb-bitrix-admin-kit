@@ -8,6 +8,8 @@ use LogicException;
 use MB\Bitrix\AdminKit\Contracts\Page\ResourcePageContract;
 use MB\Bitrix\AdminKit\Contracts\ResourceContract;
 use MB\Bitrix\AdminKit\Exception\PageNotFoundException;
+use MB\Bitrix\AdminKit\Page\Crud\SpreadsheetPage;
+use MB\Bitrix\AdminKit\Resource\DataManagerResource;
 
 final class ResourcePageResolver
 {
@@ -22,6 +24,15 @@ final class ResourcePageResolver
     {
         $pages = Pages::make($resource->pages())->setResource($resource);
         $page = $pages->findByName($pageName);
+
+        if (
+            $page === null
+            && $pageName === SpreadsheetPage::pageName()
+            && $resource instanceof DataManagerResource
+            && (SpreadsheetPage::isImportEnabled($resource) || SpreadsheetPage::isExportEnabled($resource))
+        ) {
+            $page = $resource->spreadsheetPage();
+        }
 
         if ($page === null) {
             throw new PageNotFoundException(sprintf(
