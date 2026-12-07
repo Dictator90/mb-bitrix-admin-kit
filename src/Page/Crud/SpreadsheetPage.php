@@ -13,6 +13,7 @@ use InvalidArgumentException;
 use MB\Bitrix\AdminKit\Bitrix\Toolbar\ToolbarRenderer;
 use MB\Bitrix\AdminKit\Component\Alert;
 use MB\Bitrix\AdminKit\Component\Heading;
+use MB\Bitrix\AdminKit\Component\Layout\LineBreak;
 use MB\Bitrix\AdminKit\Component\Layout\Tab;
 use MB\Bitrix\AdminKit\Component\Layout\Tabs;
 use MB\Bitrix\AdminKit\Contracts\Resource\CrudResourceContract;
@@ -519,9 +520,12 @@ final class SpreadsheetPage extends ResourcePage
     private function renderMapping(array $stage, array $columns, array $mapping, bool $adminKitCsv = false): void
     {
         $preview = array_slice($stage['rows'], 0, self::PREVIEW_ROWS);
-        $items = [Heading::make($stage['name'], 3)->subtitle(self::message('ROW_COUNT', 'Data rows: #COUNT#.', [
-            '#COUNT#' => (string) count($stage['rows']),
-        ]) . ' ' . self::message('MAP_HELP', 'Match the file columns to the fields you want to import.'))];
+        $items = [
+            Heading::make($stage['name'], 3)->subtitle(self::message('ROW_COUNT', 'Data rows: #COUNT#.', [
+                '#COUNT#' => (string) count($stage['rows']),
+            ]) . ' ' . self::message('MAP_HELP', 'Match the file columns to the fields you want to import.')),
+            LineBreak::make(),
+        ];
 
         foreach ($stage['headers'] as $index => $header) {
             $header = $header !== '' ? self::previewText($header) : self::message('UNNAMED', 'Unnamed column');
