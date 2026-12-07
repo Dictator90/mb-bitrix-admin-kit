@@ -146,7 +146,7 @@ final class SpreadsheetPage extends ResourcePage
         $resource = $this->resource();
         $format = $this->request->get('spreadsheet_export');
         $download = !$this->isPost() && $format !== null;
-        $assets = (new AssetManager())->forForm()->addExtensions(['ui.layout-form', 'ui.alerts']);
+        $assets = (new AssetManager())->forForm()->addExtensions(['ui.layout-form', 'ui.alerts', 'ui.hint']);
         if ($this->request->get('IFRAME') === 'Y') {
             $assets->forSidePanel();
         }
@@ -544,7 +544,12 @@ final class SpreadsheetPage extends ResourcePage
 
         if ($stage['format'] === 'csv') {
             $items[] = Switcher::make(self::message('ADMINKIT_CSV', 'The file was exported from Admin Kit'), 'spreadsheet_adminkit_csv')
-                ->default($adminKitCsv ? 'Y' : 'N');
+                ->default($adminKitCsv ? 'Y' : 'N')
+                ->hint(self::message(
+                    'ADMINKIT_CSV_HINT',
+                    'Enable this when importing a CSV exported from Admin Kit. '
+                    . 'It removes the protective apostrophes added to values that look like formulas.',
+                ));
         }
 
         $layout = Tabs::make([Tab::make(self::message('MAPPING_TAB', 'Column mapping'), $items)]);

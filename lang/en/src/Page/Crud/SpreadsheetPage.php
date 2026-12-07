@@ -30,3 +30,4 @@ $MESS['MB_ADMIN_KIT_SPREADSHEET_ANOTHER_FILE'] = 'Choose another file';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_CLOSE'] = 'Close';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_LIMITS'] = 'CSV or XLSX up to #SIZE# MB, #ROWS# data rows and #COLUMNS# columns. The first row contains the column headers.';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_ADMINKIT_CSV'] = 'The file was exported from Admin Kit';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ADMINKIT_CSV_HINT'] = 'Enable this when importing a CSV exported from Admin Kit. It removes the protective apostrophes added to values that look like formulas.';

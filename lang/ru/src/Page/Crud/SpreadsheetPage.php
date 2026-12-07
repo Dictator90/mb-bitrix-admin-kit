@@ -30,3 +30,4 @@ $MESS['MB_ADMIN_KIT_SPREADSHEET_ANOTHER_FILE'] = 'Выбрать другой ф
 $MESS['MB_ADMIN_KIT_SPREADSHEET_CLOSE'] = 'Закрыть';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_LIMITS'] = 'CSV или XLSX до #SIZE# МБ, не более #ROWS# строк с данными и #COLUMNS# столбцов. Первая строка должна содержать заголовки столбцов.';
 $MESS['MB_ADMIN_KIT_SPREADSHEET_ADMINKIT_CSV'] = 'Файл выгружен из Admin Kit';
+$MESS['MB_ADMIN_KIT_SPREADSHEET_ADMINKIT_CSV_HINT'] = 'Включите при импорте CSV, выгруженного из Admin Kit. Это уберёт защитные апострофы, добавленные при экспорте к значениям, похожим на формулы.';
